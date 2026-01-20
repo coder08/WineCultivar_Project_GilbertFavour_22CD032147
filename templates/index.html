@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Cultivar Origin Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .btn-predict {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+        
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .cultivar-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .cultivar-result h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .confidence {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .probabilities {
+            margin-top: 15px;
+        }
+        
+        .prob-bar {
+            margin-bottom: 15px;
+        }
+        
+        .prob-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        
+        .prob-track {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .prob-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            color: #667eea;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍷 Wine Cultivar Origin Prediction System</h1>
+            <p>Predict wine cultivar based on chemical properties using Machine Learning</p>
+        </div>
+        
+        <div class="content">
+            <div class="info">
+                <p><strong>Instructions:</strong> Enter the chemical properties of the wine sample below. The system will predict which cultivar (origin class) the wine belongs to.</p>
+            </div>
+            
+            <form id="predictionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="alcohol">Alcohol (%)</label>
+                        <input type="number" step="0.01" id="alcohol" name="alcohol" 
+                               placeholder="e.g., 13.5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="malic_acid">Malic Acid (g/L)</label>
+                        <input type="number" step="0.01" id="malic_acid" name="malic_acid" 
+                               placeholder="e.g., 2.1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="flavanoids">Flavanoids (mg/L)</label>
+                        <input type="number" step="0.01" id="flavanoids" name="flavanoids" 
+                               placeholder="e.g., 2.5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="color_intensity">Color Intensity</label>
+                        <input type="number" step="0.01" id="color_intensity" name="color_intensity" 
+                               placeholder="e.g., 5.0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hue">Hue</label>
+                        <input type="number" step="0.01" id="hue" name="hue" 
+                               placeholder="e.g., 1.0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="proline">Proline (mg/L)</label>
+                        <input type="number" step="0.01" id="proline" name="proline" 
+                               placeholder="e.g., 1000" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-predict">Predict Cultivar</button>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing wine sample...</p>
+            </div>
+            
+            <div class="error" id="error"></div>
+            
+            <div class="result" id="result">
+                <h2>Prediction Result</h2>
+                <div class="cultivar-result">
+                    <h3 id="cultivarName">-</h3>
+                    <p class="confidence">Confidence: <span id="confidence">-</span></p>
+                </div>
+                
+                <div class="probabilities">
+                    <h3 style="margin-bottom: 15px; color: #333;">Class Probabilities</h3>
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>Class 0</span>
+                            <span id="prob0">0%</span>
+                        </div>
+                        <div class="prob-track">
+                            <div class="prob-fill" id="probBar0" style="width: 0%">
+                                <span id="probText0"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>Class 1</span>
+                            <span id="prob1">0%</span>
+                        </div>
+                        <div class="prob-track">
+                            <div class="prob-fill" id="probBar1" style="width: 0%">
+                                <span id="probText1"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="prob-bar">
+                        <div class="prob-label">
+                            <span>Class 2</span>
+                            <span id="prob2">0%</span>
+                        </div>
+                        <div class="prob-track">
+                            <div class="prob-fill" id="probBar2" style="width: 0%">
+                                <span id="probText2"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Hide previous results and errors
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('loading').classList.add('show');
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                document.getElementById('loading').classList.remove('show');
+                
+                if (response.ok) {
+                    // Display results
+                    document.getElementById('cultivarName').textContent = data.cultivar_name;
+                    document.getElementById('confidence').textContent = 
+                        data.confidence.toFixed(2) + '%';
+                    
+                    // Update probabilities
+                    const probs = data.probabilities;
+                    for (let i = 0; i < 3; i++) {
+                        const className = `Class ${i}`;
+                        const prob = probs[className] || 0;
+                        document.getElementById(`prob${i}`).textContent = prob.toFixed(2) + '%';
+                        document.getElementById(`probBar${i}`).style.width = prob + '%';
+                        document.getElementById(`probText${i}`).textContent = 
+                            prob > 10 ? prob.toFixed(1) + '%' : '';
+                    }
+                    
+                    document.getElementById('result').classList.add('show');
+                } else {
+                    // Show error
+                    document.getElementById('error').textContent = 
+                        data.error || 'An error occurred during prediction';
+                    document.getElementById('error').classList.add('show');
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('error').textContent = 
+                    'Network error: ' + error.message;
+                document.getElementById('error').classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>
