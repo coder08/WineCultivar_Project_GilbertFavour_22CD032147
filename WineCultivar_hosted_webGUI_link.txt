@@ -1,0 +1,37 @@
+Wine Cultivar Origin Prediction System - Deployment Information
+========================================================================
+
+Name: Gilbert Favour
+
+Matric Number: 22CD032147
+
+Machine Learning Algorithm Used: Random Forest Classifier
+
+Model Persistence Method: Joblib
+
+Live URL of Hosted Application: https://wine-cultivar-project-rsn9.onrender.com
+
+
+GitHub Repository Link: tiseabiodun/Wine-Cultivar-Project.git
+
+========================================================================
+Deployment Platform: Render.com
+
+Deployment Date: 20/01/26
+
+Features Used:
+- alcohol
+- malic_acid
+- flavanoids
+- color_intensity
+- hue
+- proline
+
+Model Accuracy: 
+
+Notes:
+- Model trained on UCI Wine Dataset
+- Web interface built with Flask
+- Supports multiclass classification (3 cultivars)
+- Real-time predictions with confidence scores
+========================================================================
