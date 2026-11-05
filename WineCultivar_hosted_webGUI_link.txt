@@ -9,10 +9,10 @@ Machine Learning Algorithm Used: Random Forest Classifier
 
 Model Persistence Method: Joblib
 
-Live URL of Hosted Application: https://wine-cultivar-project-rsn9.onrender.com
+Live URL of Hosted Application: https://winecultivar-project-gilbertfavour.onrender.com
 
 
-GitHub Repository Link: tiseabiodun/Wine-Cultivar-Project.git
+GitHub Repository Link: https://github.com/coder08/WineCultivar_Project_GilbertFavour_22CD032147.git
 
 ========================================================================
 Deployment Platform: Render.com
